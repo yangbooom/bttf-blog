@@ -10,8 +10,8 @@
 <link rel="icon" href="{{ "favicon.ico" | relURL }}" type="image/x-icon" sizes="32x32">
 <link rel="apple-touch-icon" href="{{ "img/apple-touch-icon.png" | relURL }}">
 {{ with .OutputFormats.Get "RSS" }}<link rel="alternate" type="application/rss+xml" title="{{ $.Site.Title }}" href="{{ .Permalink }}">{{ end }}
-{{- /* Site.Languages is sorted by weight ascending; index 0 is the default (lowest weight) language */}}
-{{- $defaultLang := (index .Site.Languages 0).Lang }}
+{{- /* hugo.Sites.Default is the default (lowest weight) site */}}
+{{- $defaultLang := hugo.Sites.Default.Language.Lang }}
 {{- $xDefault := "" }}
 {{- range .AllTranslations }}
   {{- if eq .Language.Lang $defaultLang }}{{ $xDefault = .Permalink }}{{ end }}

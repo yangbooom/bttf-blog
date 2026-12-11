@@ -23,9 +23,9 @@
     <a href="{{ .Permalink }}" class="menubar-lang">{{ .Language.LanguageName }}</a>
     {{ end }}
     {{ else }}
-    {{ range .Site.Languages }}
-    {{ if ne .Lang $.Site.Language.Lang }}
-    <a href="{{ .Lang | absURL }}" class="menubar-lang">{{ .LanguageName }}</a>
+    {{ range hugo.Sites }}
+    {{ if ne .Language.Lang $.Site.Language.Lang }}
+    <a href="{{ .Home.Permalink }}" class="menubar-lang">{{ .Language.LanguageName }}</a>
     {{ end }}
     {{ end }}
     {{ end }}
