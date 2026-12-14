@@ -1,9 +1,5 @@
-{{- $image := "/img/og-default.png" | absURL }}
-{{- with .Params.images }}
-  {{- $image = index . 0 | absURL }}
-{{- else }}
-  {{- with .Site.Params.images }}{{ $image = index . 0 | absURL }}{{ end }}
-{{- end }}
+{{- $image := .image -}}
+{{- with .page -}}
 {{- if and .IsPage (eq .Section "posts") }}
   {{- $description := .Site.Params.description }}
   {{- with .Description }}
@@ -38,4 +34,5 @@
     "author" $author
   }}
 <script type="application/ld+json">{{ $schema | jsonify | safeJS }}</script>
+{{- end }}
 {{- end }}

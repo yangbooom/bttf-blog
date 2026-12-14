@@ -1,0 +1,30 @@
+{{- /* Render the title separately so wrapping cannot cross the window borders. */ -}}
+{{- $window := resources.Get "share/window.png" -}}
+{{- $canvas := resources.Get "share/title.png" -}}
+{{- $font := resources.Get "fonts/NanumGothic-Bold.ttf" -}}
+{{- $file := printf "%s.md" (.File.ContentBaseName | truncate 42 "") -}}
+{{- $date := .Date.Format "2006.01.02" -}}
+{{- $title := .Title | plainify | htmlUnescape | strings.Truncate 100 "…" -}}
+{{- /* Count Latin letters at roughly half the width of Hangul. */ -}}
+{{- $width := add (strings.RuneCount $title) (len (findRE "[가-힣一-龥]" $title)) -}}
+{{- $size := 72 -}}
+{{- if gt $width 44 }}{{ $size = 59 }}{{ end -}}
+{{- if gt $width 55 }}{{ $size = 50 }}{{ end -}}
+{{- if gt $width 85 }}{{ $size = 38 }}{{ end -}}
+{{- if gt $width 130 }}{{ $size = 31 }}{{ end -}}
+{{- if and (gt $width 24) (le $width 55) -}}
+  {{- $words := split $title " " -}}
+  {{- $middle := div (add (len $words) 1) 2 -}}
+  {{- if in $title ": " -}}
+    {{- $title = replace $title ": " ":\n" 1 -}}
+  {{- else if gt (len $words) 1 -}}
+    {{- $title = printf "%s\n%s" (delimit (first $middle $words) " ") (delimit (after $middle $words) " ") | htmlUnescape -}}
+  {{- end -}}
+{{- end -}}
+{{- $text := images.Text $title (dict "font" $font "color" "#171717" "size" $size "x" 0 "y" 132 "alignY" "center" "linespacing" 12) -}}
+{{- $heading := $canvas.Filter $text -}}
+{{- $bar := images.Text $file (dict "font" $font "color" "#ffffff" "size" 26 "x" 600 "y" 80 "alignX" "center" "alignY" "center") -}}
+{{- $site := images.Text (urls.Parse .Site.BaseURL).Host (dict "font" $font "color" "#222222" "size" 34 "x" 260 "y" 489 "alignY" "center") -}}
+{{- $filters := slice $bar (images.Overlay $heading 146 138) $site -}}
+{{- $filters = $filters | append (images.Text $date (dict "font" $font "color" "#474747" "size" 30 "x" 1084 "y" 489 "alignX" "right" "alignY" "center")) -}}
+{{- return ($window.Filter $filters).Permalink -}}
