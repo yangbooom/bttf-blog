@@ -12,53 +12,36 @@ tags:
   - MCU
 categories:
   - hardware
-description: Starting from the limitations I felt using the Keychron Q11, this post explains why I'm designing a thinner, better-looking wireless split TKL keyboard and outlines the overall project architecture.
+description: Why I decided to design a thinner, wireless split TKL keyboard after using the Keychron Q11, along with the target spec and architecture.
 ---
 
-# EP.01 — Why I'm Building My Own Split Keyboard
+# EP.01: Why I'm Building My Own Split Keyboard
 
-> What this post covers
->
-> - The limitations I felt while using the Keychron Q11
-> - Why there's no real market for a "thin and good-looking split TKL"
-> - The overall spec and architecture of the project
-> - The BOM and estimated cost
+## What bugs me about the Q11
 
----
+I currently use a Keychron Q11 as my main keyboard. I like the split TKL layout itself—once you get used to typing with your hands shoulder-width apart, going back to a single-piece board feels cramped.
 
-## The Q11 Is Good. But.
+The issue is thickness. The Q11 has a solid aluminum unibody and a gasket mount, which makes it sturdy, but also tall. With a front height around 22mm, typing without a wrist rest bends my wrists more than I'd like, and the board takes up a lot of visual space on the desk.
 
-I've been using the Keychron Q11 as my main keyboard. I'm happy with the split TKL layout itself. Once you get used to typing with your hands spread apart, it's hard to go back to a regular keyboard.
+The look is also pretty plain. It's practical enough, just generic in the way mass-produced boards tend to be. Since I spend over eight hours a day looking at it, I'd rather have something I actually enjoy seeing on my desk.
 
-The problem is thickness.
+So the goals are straightforward: keep the split TKL layout, cut down the height, and design the case the way I want.
 
-The Q11 is a solid board with an aluminum unibody and a gasket mount, but that also makes it thick. Its front height is around 22mm, which means your wrists end up bent at a pretty noticeable angle if you type without a wrist rest. On the desk, it also feels visually heavy. To be honest, it's bulky.
+## Nothing on the market fits
 
-Then there's the design. If I'm being charitable, the Q11 looks practical. If I'm not, it looks plain. That's the limitation of a mass-produced product. It's a tool I look at for more than eight hours a day, and I kept thinking it would be nice if it were something that actually made me happy every time I saw it.
+If you look for a thin split TKL, there are almost no options.
 
-So the requirements are simple.
+Low-profile split keyboards exist, mostly 40-to-60-key minimal layouts like the Corne, Lily58, or Sofle. Those rely heavily on layers, which doesn't work well for me—I want physical function keys and physical arrow keys.
 
-- Keep the split TKL layout.
-- Make it much thinner.
-- Make it look the way I want.
+True split TKL boards, on the other hand, barely exist outside the Q11, and the ones that do are all thick. Using standard MX switches makes it hard to get below a certain height without squeezing every millimeter out of the case.
 
-## The Market Doesn't Really Have an Answer
+At that point it made more sense to just build one myself. By trimming unnecessary margins on the PCB and tightening internal clearances inside a CNC aluminum case, I should be able to get the profile noticeably thinner than the Q11 while keeping the stiffness and choosing the finish I want.
 
-If you look for a "thin split TKL," there are barely any options.
-
-Low-profile split keyboards do exist. But most of them are minimal layouts in the 40- to 60-key range — boards like the Corne, Lily58, or Sofle. Their philosophy is to cover everything with layers, but that doesn't fit the way I type. I want a physical function row and physical arrow keys.
-
-On the other hand, true split TKL boards are rare outside the Q11, and the ones that do exist are all thick. If you're using standard MX switches, it's difficult to push the profile below a certain point.
-
-So the conclusion was obvious: **build it myself.**
-
-The key to reducing thickness is the case. If I remove unnecessary margins from the PCB and optimize the internal space of the case down to the millimeter, I should be able to make something noticeably slimmer than the Q11. If I machine it out of CNC aluminum, I can keep the profile thin without giving up rigidity, and I can finish it the way I want.
-
-And while I'm at it, I want to make it wireless. On the Q11, the two halves have to be connected by a cable. If that cable disappears too, the desk gets much cleaner.
+While I'm at it, I'm making it wireless too. Getting rid of the USB-C cable between the two halves will clean up the desk.
 
 ## Project Spec
 
-The goal is to keep what I liked about the Q11 and change what I didn't.
+The plan is to keep what worked on the Q11 and fix what didn't.
 
 ### What Changes Compared to the Q11
 
@@ -95,17 +78,13 @@ The goal is to keep what I liked about the Q11 and change what I didn't.
 
 ## Why NUCODE NU40 DK
 
-For wireless custom keyboards, the de facto standard is the nice!nano. It uses the nRF52840 in a Pro Micro-compatible form factor, so you can get up and running with ZMK right away.
+The usual controller for wireless custom keyboards is the nice!nano, which puts an nRF52840 on a Pro Micro footprint so you can use ZMK out of the box. For this build, I went with the NUCODE NU40 DK instead.
 
-But for this project, I chose the NUCODE NU40 DK.
+The main reason is GPIO count. Wiring an 87-key TKL matrix requires at least 14 pins per half (6 rows and 8 columns). A Pro Micro form factor leaves very little pin headroom, whereas the NU40 DK breaks out nearly every GPIO on the nRF52840.
 
-**More GPIO headroom.** If you build an 87-key TKL as a matrix, each half needs at least 14 pins of its own: 6 rows and 8 columns. The nice!nano is constrained by the Pro Micro form factor, so there isn't much room left in terms of GPIO. The NU40 DK exposes almost all of the nRF52840's GPIO, which makes pin assignment much more flexible.
+NUCODE is also a Seoul-based official Nordic Semiconductor partner, which makes local sourcing easy and means I can get support in Korean if needed. Since ZMK runs on Zephyr, native Zephyr support on the board is a plus, and I can still use the Arduino IDE for quick hardware checks.
 
-**A Korean company.** NUCODE is a Seoul-based official partner of Nordic Semiconductor. That means faster part sourcing and the possibility of getting technical support in Korean.
-
-**Native fit with Zephyr.** Since ZMK runs on top of Zephyr, the fit is naturally good. And during debugging, I can still use the Arduino IDE for quick experiments.
-
-There are trade-offs, of course. It's not a Pro Micro footprint, which means I have to design the PCB from scratch, and I also have to write a custom board definition for ZMK. But there isn't an off-the-shelf PCB for a split TKL like this anyway, so in practice I would be building it from scratch either way.
+The downside is that it doesn't share the Pro Micro footprint, so I have to design the PCB from scratch and write a custom board definition for ZMK. Then again, there's no off-the-shelf split TKL PCB anyway, so I'd be starting from scratch either way.
 
 ## Overall Architecture
 
@@ -131,13 +110,11 @@ There are trade-offs, of course. It's not a Pro Micro footprint, which means I h
    └─────────┘
 ```
 
-The left half acts as the central side. It receives key input from the right half over BLE and passes everything to the PC. When USB-C is connected, it switches into wired mode and charges the battery at the same time. Unlike the Q11, there's no cable between the two halves.
+The left half acts as the central unit, collecting key presses from the right half over BLE and sending everything to the PC. Plugging in USB-C switches it to wired mode and charges the battery.
 
-## Strategy for Making It Thinner
+## Cutting down the height
 
-The core challenge of this project is thickness. If I want to stay under a 15mm front height while still using standard MX switches, I have to optimize every element down to the millimeter.
-
-The stack height of an MX switch looks roughly like this.
+Getting the front height under 15mm with standard MX switches is the hardest part of this build. Here is roughly how the vertical stack breaks down:
 
 ```text
      ┌──────────┐
@@ -157,13 +134,13 @@ The stack height of an MX switch looks roughly like this.
      └──────────┘
 ```
 
-The space above the plate is basically untouchable. The only place I can really save height is below the plate.
+Everything above the plate is fixed by MX switch and keycap dimensions, so any height savings have to come from below the plate:
 
-- **PCB-to-plate spacing** — normally around 5mm, but it may be possible to push it down to 3.5mm if the hotswap socket clearance is secured
-- **Bottom case interior** — only as much space as the height of the rear-side components and the battery requires
-- **Bottom case wall thickness** — with CNC aluminum, 1.5 to 2mm should be enough
+- PCB-to-plate spacing is normally around 5mm, which might come down to 3.5mm as long as the hotswap sockets clear.
+- The bottom case interior will leave just enough height for rear-side components and the battery.
+- A bottom wall thickness of 1.5–2mm should hold up fine in CNC aluminum.
 
-Going from the Q11's roughly 22mm front height down to a target of around 15mm means shaving off about 7mm. That's the central technical challenge of the whole project. I'll go into the actual section views and mechanical design in the case episode.
+Shaving the Q11's ~22mm front height down to ~15mm means finding about 7mm. I'll go through the actual cross-sections in the case episode.
 
 ## BOM and Estimated Cost
 
@@ -181,9 +158,7 @@ Going from the Q11's roughly 22mm front height down to a target of around 15mm m
 | Switches / keycaps | - | - | Using parts I already own |
 | **Total** |  |  | **About ₩400,000** |
 
-> These are rough estimates. CNC machining cost in particular can change a lot depending on the geometry. I'll share the real numbers in the ordering episode.
-
-The Q11 launched at around $200, so purely in terms of cost, this is about twice as expensive. But if 400,000 won gets me a one-of-a-kind keyboard with the thickness and design I actually want, that doesn't feel like a bad trade.
+These are rough estimates, and CNC machining costs in particular swing a lot with geometry. I'll share the actual numbers once I place the order. The Q11 launched around $200, so this costs roughly twice as much, which feels fine for getting the exact thickness and layout I want.
 
 ## Series Roadmap
 
@@ -197,19 +172,15 @@ The Q11 launched at around $200, so purely in terms of cost, this is about twice
 | **EP.06** | Building the ZMK firmware | NU40 DK board definition, keymap, build |
 | **EP.07** | Assembly, testing, and retrospective | Final build and comparison with the Q11 |
 
-I plan to publish the schematic, firmware code, and 3D case model on GitHub.
-
----
-
-> TIP: If this is your first time designing a custom keyboard PCB, start with ai03's [PCB Design Guide](https://wiki.ai03.com/books/pcb-design). For wireless nRF52840-based designs, ebastler's [ZMK Hardware Design Guide](https://github.com/ebastler/zmk-designguide) is the best reference I've found.
-
----
+I plan to publish the schematics, firmware, and 3D case files on GitHub as the build progresses.
 
 ## References
+
+If you're new to keyboard PCB design, ai03's [PCB Design Guide](https://wiki.ai03.com/books/pcb-design) is a good place to start, and ebastler's [ZMK Hardware Design Guide](https://github.com/ebastler/zmk-designguide) covers nRF52840 wireless details well.
 
 - [Keychron Q11 product page](https://www.keychron.com/products/keychron-q11-qmk-custom-mechanical-keyboard)
 - [NUCODE official site](https://nuworks.io/)
 - [ZMK Firmware documentation](https://zmk.dev/docs)
 - [ebastler/zmk-designguide](https://github.com/ebastler/zmk-designguide)
 
-In the next post, I'll lock in the layout with Keyboard Layout Editor and go through the basics of key matrices and GPIO pin assignment on the nRF52840.
+Next time, I'll finalize the layout in Keyboard Layout Editor and work out the key matrix and nRF52840 GPIO pin mapping.

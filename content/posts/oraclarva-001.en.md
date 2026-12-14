@@ -14,7 +14,7 @@ categories:
 
 The Matrix. Brain in a vat. Always thought these were fascinating concepts.
 
-I once saw a project that simulated [C. elegans](https://en.wikipedia.org/wiki/Caenorhabditis_elegans) — all 302 neurons, simulated in their entirety. Cool, sure, but it's such a simple organism that it didn't blow my mind.
+I once saw a project simulating [C. elegans](https://en.wikipedia.org/wiki/Caenorhabditis_elegans)—all 302 neurons simulated whole. Cool enough, though it's a simple organism so I figured as much.
 
 Then [Eon Systems](https://eon.systems/) simulated a **fruit fly brain**, brought it to life inside a computer, and the virtual fly started moving like a real one.
 
@@ -26,9 +26,9 @@ Digging through their GitHub repos and organization revealed a lot.
 
 {{< github repo="eonsystemspbc/fly-brain" description="Drosophila brain simulation with spiking neural networks" >}}
 
-Behind it all was a monumental effort to digitize the entire fruit fly brain — what's called a **Connectome**. For the adult fruit fly, roughly 140,000 neurons and tens of millions of synapses have been mapped.
+Behind it was a huge grind to digitize the entire fly brain—what's called a **Connectome**. For the adult fruit fly, roughly 140,000 neurons and tens of millions of synapses are mapped.
 
-Another interesting piece was the [MuJoCo](https://mujoco.org/) model. It appears to be used for physics simulation, and they even modeled the fly body.
+Another neat part was the [MuJoCo](https://mujoco.org/) model. Looks like they used it for physics simulation, modeling the fly body itself too.
 
 ### But Flies Are Gross
 
@@ -37,7 +37,7 @@ I think fruit fly larvae were kind of cute when I was a kid. So tiny.
 So I made up my mind.
 I want to reproduce Eon Systems' methodology for the **Drosophila larva**. I'm calling it the **Oraclarva** project.
 
-Fortunately, the data for larvae is quite well-established. A complete brain connectome for the L1 larva was published in 2023 (3,016 neurons, 548,000 synapses), and research on motor circuits and behavioral patterns has been accumulating.
+Fortunately, there's plenty of larva data too. A full L1 larval brain connectome came out in 2023 (3,016 neurons, 548,000 synapses), and plenty of studies cover motor circuits and behavior patterns.
 
 Here's roughly what needs to be done:
 
