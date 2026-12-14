@@ -34,12 +34,4 @@
       explorer.classList.add('collapsed');
     }
   }
-
-  // Tab close (navigates back to list)
-  document.querySelectorAll('.tab-close').forEach(function (btn) {
-    btn.addEventListener('click', function (e) {
-      e.preventDefault();
-      window.history.back();
-    });
-  });
 })();

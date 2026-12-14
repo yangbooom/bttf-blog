@@ -1,24 +1,14 @@
 {{ define "main" }}
 <article class="document-viewer">
-  <div class="doc-tabs">
-    <div class="doc-tab active">
-      <svg class="file-icon" width="12" height="12" viewBox="0 0 12 12" fill="currentColor">
-        <path d="M2 1a1 1 0 00-1 1v8a1 1 0 001 1h8a1 1 0 001-1V3.414a1 1 0 00-.293-.707L8.293 1.293A1 1 0 007.586 1H2z"/>
-      </svg>
-      <span>{{ .Title }}</span>
-      <button class="tab-close" aria-label="Close">&times;</button>
-    </div>
-  </div>
-
-  <div class="doc-breadcrumb">
-    {{ range .Ancestors.Reverse }}
-      <a href="{{ .Permalink }}">{{ if .IsHome }}~{{ else }}{{ .Title }}{{ end }}</a>
-      <span class="breadcrumb-sep">/</span>
-    {{ end }}
-    <span>{{ .Title }}</span>
-  </div>
-
   <div class="doc-content">
+    {{ with .Ancestors.Reverse }}
+    <nav class="doc-breadcrumb" aria-label="Breadcrumb">
+      {{ range $i, $ancestor := . }}
+        {{ if $i }}<span class="breadcrumb-sep">/</span>{{ end }}
+        <a href="{{ $ancestor.Permalink }}">{{ if $ancestor.IsHome }}~{{ else }}{{ $ancestor.Title }}{{ end }}</a>
+      {{ end }}
+    </nav>
+    {{ end }}
     <header class="doc-header">
       <h1>{{ .Title }}</h1>
       <div class="doc-meta">
