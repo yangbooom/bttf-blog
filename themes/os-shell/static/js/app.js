@@ -1,43 +1,96 @@
-// OS Shell — Minimal interactivity
-(function () {
-  'use strict';
+const panel = document.querySelector('.os-window');
+const stage = document.querySelector('.stage');
+const bar = panel.querySelector('.window-titlebar');
+const grip = document.getElementById('grip');
+const menu = document.getElementById('workspace');
+const toggle = document.getElementById('menu-toggle');
+const mini = document.getElementById('mini');
+const restore = document.getElementById('restore');
+const fit = document.getElementById('fit');
+const compact = matchMedia('(max-width: 850px), (max-height: 400px)');
+mini.hidden = fit.hidden = false;
 
-  // Clock
-  function updateClock() {
-    var el = document.getElementById('menubar-clock');
-    if (!el) return;
-    var now = new Date();
-    var h = now.getHours();
-    var m = String(now.getMinutes()).padStart(2, '0');
-    var period = h >= 12 ? 'PM' : 'AM';
-    h = h % 12 || 12;
-    el.textContent = h + ':' + m + ' ' + period;
+function showMenu(open) {
+  toggle.setAttribute('aria-expanded', String(open));
+  menu.classList.toggle('open', open);
+  if (!open) menu.querySelector('details').open = false;
+}
+toggle.onclick = () => showMenu(!menu.classList.contains('open'));
+document.addEventListener('click', event => {
+  if (!menu.contains(event.target) && !toggle.contains(event.target)) showMenu(false);
+});
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape') {
+    if (menu.classList.contains('open')) toggle.focus();
+    showMenu(false);
   }
-  updateClock();
-  setInterval(updateClock, 30000);
+});
 
-  const toggle = document.getElementById('explorer-toggle');
-  const explorer = document.getElementById('file-explorer');
-  const mobile = matchMedia('(max-width: 768px)');
-  function setCollapsed(collapsed) {
-    explorer.classList.toggle('collapsed', collapsed);
-    toggle.setAttribute('aria-expanded', String(!collapsed));
-  }
-  function syncSidebar() {
-    let collapsed = false;
-    try { collapsed = localStorage.getItem('sidebar-collapsed') === 'true'; } catch {}
-    setCollapsed(mobile.matches || collapsed);
-  }
-  syncSidebar();
-  mobile.addEventListener('change', syncSidebar);
-  toggle.addEventListener('click', () => {
-    const collapsed = !explorer.classList.contains('collapsed');
-    setCollapsed(collapsed);
-    if (!mobile.matches) {
-      try { localStorage.setItem('sidebar-collapsed', String(collapsed)); } catch {}
+function minimize(hidden) {
+  panel.hidden = hidden;
+  restore.hidden = !hidden;
+  (hidden ? restore : mini).focus();
+}
+mini.onclick = () => minimize(true);
+restore.onclick = () => minimize(false);
+
+// Keep the user's rectangle intact while the CSS fit rule fills the stage.
+let placement;
+function setFit(active) {
+  panel.classList.toggle('fitted', active);
+  panel.classList.toggle('placed', !active && !!placement);
+  panel.removeAttribute('style');
+  if (!active && placement) Object.assign(panel.style, placement);
+  fit.textContent = active ? 'Restore Size' : 'Fit Window';
+}
+function toggleFit() {
+  if (compact.matches) return;
+  if (panel.hidden) minimize(false);
+  setFit(!panel.classList.contains('fitted'));
+  showMenu(false);
+}
+fit.onclick = toggleFit;
+bar.ondblclick = event => {
+  if (!event.target.closest('button, a')) toggleFit();
+};
+
+const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+function startDrag(event) {
+  if (event.button !== 0 || compact.matches || panel.classList.contains('fitted') ||
+      event.target.closest('button, a')) return;
+  const handle = event.currentTarget;
+  const x = panel.offsetLeft, y = panel.offsetTop;
+  const w = panel.offsetWidth, h = panel.offsetHeight;
+  const edge = event.clientX - panel.getBoundingClientRect().left;
+  handle.setPointerCapture(event.pointerId);
+  handle.onpointermove = move => {
+    const dx = move.clientX - event.clientX, dy = move.clientY - event.clientY;
+    let left = x, top = y, width = w, height = h;
+    if (handle === bar) {
+      left = clamp(x + dx, 0, stage.clientWidth - w);
+      top = clamp(y + dy, 0, stage.clientHeight - h);
+    } else {
+      height = clamp(h + dy, 220, stage.clientHeight - y);
+      if (edge < 27) {
+        left = clamp(x + dx, 0, x + w - 360);
+        width = x + w - left;
+      } else if (edge > w - 27) {
+        width = clamp(w + dx, 360, stage.clientWidth - x);
+      }
     }
-  });
-})();
+    placement = { left: left+'px', top: top+'px', width: width+'px', height: height+'px' };
+    panel.classList.add('placed');
+    Object.assign(panel.style, placement);
+  };
+  handle.onlostpointercapture = () => { handle.onpointermove = null; };
+}
+bar.onpointerdown = grip.onpointerdown = startDrag;
+window.addEventListener('resize', () => {
+  placement = null;
+  setFit(!compact.matches && panel.classList.contains('fitted'));
+  if (compact.matches && panel.hidden) minimize(false);
+  showMenu(false);
+});
 
 // Native history handles back/forward. Resume explicit visits within this tab.
 const viewer = document.querySelector('.doc-content, .home-view, .list-view');

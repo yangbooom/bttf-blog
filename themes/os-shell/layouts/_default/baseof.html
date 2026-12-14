@@ -4,33 +4,26 @@
   {{- partial "head.html" . -}}
 </head>
 <body>
-  <div class="os-desktop">
-    {{- partial "menubar.html" . -}}
+  {{ partial "menubar.html" . }}
+  {{ partial "dock.html" . }}
+  <div class="stage">
     <div class="os-window">
       <div class="window-titlebar">
-        <button class="explorer-toggle" id="explorer-toggle" aria-label="Toggle sidebar">
-          <svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor">
-            <rect y="2" width="14" height="1.5" rx="0.75"/>
-            <rect y="6.25" width="14" height="1.5" rx="0.75"/>
-            <rect y="10.5" width="14" height="1.5" rx="0.75"/>
-          </svg>
-        </button>
+        <button id="menu-toggle" aria-label="Workspace" aria-controls="workspace" aria-expanded="false">≡</button>
+        <button id="mini" hidden aria-label="Minimize" title="Minimize">▣</button>
         <div class="window-title">
-          {{ if and .IsPage (eq .Section "posts") }}
-            <a href="{{ .Site.Home.RelPermalink }}" aria-label="Home">~</a>/<a href="{{ .Parent.RelPermalink }}">posts</a>/<span>{{ .File.ContentBaseName }}.md</span>
-          {{ else }}
-            ~{{ strings.TrimPrefix .Site.Home.RelPermalink .RelPermalink | printf "/%s" }}
-          {{ end }}
+          {{ if and .IsPage (eq .Section "posts") }}{{ .File.ContentBaseName }}.md{{ else if .IsHome }}Workspace{{ else }}{{ .Title }}{{ end }}
         </div>
-        <div class="window-actions"></div>
+        {{ $back := .Site.Home.RelPermalink }}
+        {{ with .Parent }}{{ $back = .RelPermalink }}{{ end }}
+        <a href="{{ $back }}" aria-label="Close" title="Close">×</a>
       </div>
-      <div class="window-body">
-        {{- partial "sidebar.html" . -}}
-        <main class="content-viewer">
-          {{- block "main" . }}{{- end }}
-        </main>
-      </div>
+      <main class="content-viewer">
+        {{ block "main" . }}{{ end }}
+      </main>
+      <div id="grip" aria-hidden="true"></div>
     </div>
+    <button id="restore" hidden><span aria-hidden="true">▤</span>Restore</button>
   </div>
   <script src="{{ "js/app.js" | relURL }}"></script>
 </body>
