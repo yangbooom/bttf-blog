@@ -1,16 +1,16 @@
 {{ define "main" }}
 <article class="document-viewer">
   <div class="doc-content">
-    {{ with .Ancestors.Reverse }}
-    <nav class="doc-breadcrumb" aria-label="Breadcrumb">
-      {{ range $i, $ancestor := . }}
-        {{ if $i }}<span class="breadcrumb-sep">/</span>{{ end }}
-        <a href="{{ $ancestor.Permalink }}">{{ if $ancestor.IsHome }}~{{ else }}{{ $ancestor.Title }}{{ end }}</a>
-      {{ end }}
-    </nav>
-    {{ end }}
     <header class="doc-header">
-      <h1>{{ .Title }}</h1>
+      {{ $body := .Content }}
+      {{/* Some older articles supply their own opening heading and anchor. */}}
+      {{ $opening := findRE `^<h1[^>]*>.*?</h1>` $body 1 }}
+      {{ if $opening }}
+        {{ index $opening 0 | safeHTML }}
+        {{ $body = strings.TrimPrefix (index $opening 0) $body }}
+      {{ else }}
+        <h1>{{ .Title }}</h1>
+      {{ end }}
       <div class="doc-meta">
         <span class="meta-item">
           <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor">
@@ -24,14 +24,14 @@
       {{ with .Params.tags }}
       <div class="doc-tags">
         {{ range . }}
-        <a href="{{ "tags/" | relURL }}{{ . | urlize }}/" class="doc-tag">#{{ . }}</a>
+        <a href="{{ "tags/" | relLangURL }}{{ . | urlize }}/" class="doc-tag">#{{ . }}</a>
         {{ end }}
       </div>
       {{ end }}
     </header>
 
     <div class="doc-body prose">
-      {{ .Content }}
+      {{ $body | safeHTML }}
     </div>
 
     <footer class="doc-footer">

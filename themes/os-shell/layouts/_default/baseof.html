@@ -8,11 +8,6 @@
     {{- partial "menubar.html" . -}}
     <div class="os-window">
       <div class="window-titlebar">
-        <div class="traffic-lights">
-          <span class="light red"></span>
-          <span class="light yellow"></span>
-          <span class="light green"></span>
-        </div>
         <button class="explorer-toggle" id="explorer-toggle" aria-label="Toggle sidebar">
           <svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor">
             <rect y="2" width="14" height="1.5" rx="0.75"/>
@@ -21,10 +16,10 @@
           </svg>
         </button>
         <div class="window-title">
-          {{ if .IsHome }}
-            ~/{{ .Site.Title }}
+          {{ if and .IsPage (eq .Section "posts") }}
+            <a href="{{ .Site.Home.RelPermalink }}" aria-label="Home">~</a>/<a href="{{ .Parent.RelPermalink }}">posts</a>/<span>{{ .File.ContentBaseName }}.md</span>
           {{ else }}
-            ~{{ .RelPermalink }}
+            ~{{ strings.TrimPrefix .Site.Home.RelPermalink .RelPermalink | printf "/%s" }}
           {{ end }}
         </div>
         <div class="window-actions"></div>
